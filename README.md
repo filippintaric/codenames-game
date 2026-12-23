@@ -19,7 +19,7 @@ Web verzija društvene igre Codenames, osobni projekt. Igra podržava real-time 
 
 1. Kloniraj repozitorij:
    ```
-   git clone https://github.com/filippintaricc-sketch/codenames-game.git
+   git clone https://github.com/filippintaric/codenames-game.git
    cd codenames-game
    ```
 2. Instaliraj ovisnosti:
