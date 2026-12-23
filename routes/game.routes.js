@@ -77,6 +77,14 @@ function gameStart() {
 }
 gameStart();
 
+/*predaje red drugom timu*/
+function endTurn() {
+  game.turn = game.turn === "Plavi" ? "Crveni" : "Plavi";
+  game.clueGiven = false;
+  num++;
+  game.turnEndsAt = Date.now() + game.timer * 1000;//vise vremena za onog koji zadaje clue
+}
+
 
 router.get("/", (req, res) => {
   /*zastita protiv manualnog ulazenja u /game*/
@@ -106,15 +114,23 @@ router.get("/", (req, res) => {
 router.post("/guess", (req, res) => {
   let { index } = req.body;
   let id = parseInt(index);
+  let word = game.words.find((p) => p.id === id);
+
+  /*zanemari dvostruki klik na istu karticu i klik nakon sto je red vec zavrsio*/
+  if (!game.clueGiven || word.guessed) {
+    res.redirect("/game");
+    return;
+  }
 
   /*promjeni stanje rijeci u pogodeno*/
-  game.words.find((p) => p.id === id).guessed = true;
+  word.guessed = true;
 
   /*promjeni potrebne brojace*/
-  if (game.words.find((p) => p.id === id).class === "blue") game.blueScore--;
-  else if (game.words.find((p) => p.id === id).class === "red") game.redScore--;
-  else if (game.words.find((p) => p.id === id).class === "black") {
-    game.winner = game.turn === "blue" ? "Plavi" : "Crveni";
+  if (word.class === "blue") game.blueScore--;
+  else if (word.class === "red") game.redScore--;
+  else if (word.class === "black") {
+    /*crna kartica: pobjeduje drugi tim*/
+    game.winner = game.turn === "Plavi" ? "Crveni" : "Plavi";
     res.redirect("/game/gameOver");
     return;
   }
@@ -129,14 +145,11 @@ router.post("/guess", (req, res) => {
   game.guessesLeft--;
 
   /*dodaj u array pogodenih rijeci*/
-  word = game.words.find((p) => p.id === id);
   game.guesses.find((p) => p.id === num).wordsGuessed.push({word: word.word, class: word.class});
 
-  /*ako vise nema mogucnost gadanja promjeni red na drugi tim*/
-  if (game.guessesLeft === 0) {
-    res.redirect("/game/endTurn");
-    return;
-  }
+  /*red prelazi na drugi tim nakon promasaja ili kad vise nema pokusaja*/
+  let ownColor = game.turn === "Plavi" ? "blue" : "red";
+  if (word.class !== ownColor || game.guessesLeft === 0) endTurn();
 
   req.app.get("io").emit("game-update");
   res.redirect("/game");
@@ -156,10 +169,7 @@ router.post("/clue", (req, res) => {
 });
 
 router.get("/endTurn", (req, res) => {
-  game.turn = game.turn === "Plavi" ? "Crveni" : "Plavi";
-  game.clueGiven = false;
-  num++;
-  game.turnEndsAt = Date.now() + game.timer * 1000;//vise vremena za onog koji zadaje clue
+  endTurn();
 
   req.app.get("io").emit("game-update");
   res.redirect("/game");
