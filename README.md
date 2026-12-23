@@ -2,6 +2,14 @@
 
 Web verzija društvene igre Codenames, osobni projekt. Igra podržava real-time multiplayer, prilagođena je za mobilne uređaje i uključuje sustav odbrojavanja za poteze.
 
+![Ploča kako je vide špijuni, s bojom svake karte](docs/screenshots/spymaster.png)
+
+*Špijuni vide boju svake karte. Operativci vide samo otkrivene karte i pogađaju prema tragu:*
+
+| Operativci na računalu | Na mobitelu |
+|---|---|
+| <img src="docs/screenshots/operative.png" alt="Ploča kako je vide operativci" width="600"> | <img src="docs/screenshots/phone.png" alt="Igra na mobitelu" width="200"> |
+
 ## Značajke
 
 - Real-time multiplayer putem Socket.io (svi igrači vide poteze drugih uživo, bez potrebe za osvježavanjem stranice)
