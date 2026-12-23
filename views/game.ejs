@@ -1,109 +1,129 @@
+<%
+    // What this player can do right now. Everything below reads these names.
+    const isSpy = player.type === "špijuni";
+    const myTurn = game.turn === player.team && !pobjednik;
+    const canGuess = myTurn && !isSpy && game.clueGiven;
+    const canClue = myTurn && isSpy && !game.clueGiven;
+    const currentClue = game.clueGiven ? game.guesses[game.guesses.length - 1] : null;
+    const names = ids => ids.flatMap(id => teams.find(t => t.id === id).players).join(", ");
+    const colourName = { blue: "plava", red: "crvena", black: "crna", nothing: "neutralna" };
+%>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Codenames</title>
-    <link rel = "stylesheet" href = "/css/game.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/table.css">
+    <link rel="stylesheet" href="/css/game.css">
 </head>
-<body data-turn-ends-at="<%= game.turnEndsAt || '' %>">
-    <div class = "blueScore"><%=teams.find(p=>p.id ===0).players%>, <%=teams.find(p=>p.id ===2).players%>: <%=game.blueScore%></div>
-    <div class = "redScore"><%=teams.find(p=>p.id ===1).players%>, <%=teams.find(p=>p.id ===3).players%>: <%=game.redScore%></div>
-    <div class = "pokusaji-wrapper">
-        <%game.guesses.forEach(el=>{%>
-            <ul class = "<%=el.turn%>"><%=el.clue%> (<%=el.guessesNum%>)</ul>
-            <div class = "pokusaji">
-                <%el.wordsGuessed.forEach(elem=>{%>
-                    <li class = "<%=elem.class%>"><%=elem.word%></li>
-                <%})%>
+<%# No timer chosen, or the game is over: leave the attribute empty and script.js skips the clock %>
+<body data-turn-ends-at="<%= game.timer && !pobjednik ? game.turnEndsAt : "" %>">
+    <header class="bar">
+        <h1 class="wordmark disp">Codenames</h1>
+        <span><%= player.team %> <%= player.type %><%= host ? " · domaćin" : "" %></span>
+    </header>
+
+    <main class="play">
+        <div class="table-side">
+            <% if (pobjednik) { %>
+            <p class="winner disp bg-<%= pobjednik %>" role="status"><%= pobjednik %> pobjeđuju!</p>
+            <% } else { %>
+            <div class="stubs">
+                <div class="stub paper"><h2>Na potezu</h2><p class="disp text-<%= game.turn %>"><%= game.turn %></p></div>
+                <div class="stub paper"><h2>Trag</h2><p class="disp clue"><%= currentClue ? `${currentClue.clue} · ${currentClue.guessesNum}` : "–" %></p></div>
+                <% if (game.timer) { %>
+                <div class="stub paper"><h2>Vrijeme</h2><p class="disp" id="timer"></p></div>
+                <% } %>
             </div>
-        <%})%>
-        <%if(pobjednik){%>
-            <ul class = "<%=pobjednik%>"><%=pobjednik%> pobjeđuju!</ul>
-        <%}%>
-    </div>
-    <div class = "rijeci-wrapper">        
-        <%if(player.type ==="špijuni"){%>
-            <%game.words.forEach(el=>{%>
-                <div class = "kartica <%=el.class%>">
-                    <%=el.word%>
-                </div>
-            <%})%>
-        <%}else{%>
-            <%game.words.forEach(el=>{%>
-            <%if(!el.guessed){%>
-                <div class = "kartica nothing">
-                    <%=el.word%>
-                    <%if(game.turn===player.team && game.clueGiven===true){%>
-                    <form method = "POST" action = "/game/guess">
-                        <input type = "hidden" value = "<%=el.id%>" name = "index">
-                            <button type = "submit" class = "guess-btn">👆</button>                       
-                    </form>              
-                    <%}%>
-                </div>
-            <%}else{%>
-                <div class = "kartica <%=el.class%> guessed"><%=el.word%></div>
-            <%}%>
-        <%})%>
-        <%}%>
-    </div>
-    <div class = "actions-bar">
-        <%if(game.timer){%>
-        <div id="timer" class="timer"></div>
-        <%}%>
-        <%if(player.type ==="špijuni" && game.turn === player.team && game.clueGiven === false && !pobjednik){%>
-            <form method = "POST" action = "/game/clue" class = "clue-form">
-                <input type = "text" name = "clue">
-                <input type = "number" min = "1" max = "9" name = "numOfGuesses">
-                <button type = "submit">Posalji</button>
-            </form>
-        <%}%>
-    
-        <%if(player.type ==="operativci" && game.turn === player.team && game.clueGiven === true && !pobjednik){%>
-            <form action = "/game/endTurn">
-                <button type = "submit" class = "endTurn-btn">end</button>
-            </form>
-        <%}%>
+            <% } %>
 
-        <%if(host){%>
-        <form method = "POST" action = "/game/restart">
-            <button type = "submit" class = "restart-btn">Restart</button>
-        </form>
-        <%}%>
-        <% if (player.team !== game.turn && !pobjednik) { %>
-            <form id="forceEndForm" action="/game/endTurn" class="force-end-form hidden">
-                <button type="submit" class="endTurn-btn force-end-btn">⏱ Vrijeme isteklo - završi potez</button>
-            </form>
-        <%}%>
-        
-    </div>
+            <div class="board">
+                <% game.words.forEach(el => { %>
+                    <% if (el.guessed) { %>
+                    <div class="card guessed <%= el.class %>"><%= el.word %><span class="sr">, <%= colourName[el.class] %></span></div>
+                    <% } else if (isSpy) { %>
+                    <div class="card key <%= el.class %>"><%= el.word %><span class="sr">, <%= colourName[el.class] %></span></div>
+                    <% } else if (canGuess) { %>
+                    <form method="POST" action="/game/guess">
+                        <input type="hidden" name="index" value="<%= el.id %>">
+                        <button type="submit" class="card"><%= el.word %></button>
+                    </form>
+                    <% } else { %>
+                    <div class="card"><%= el.word %></div>
+                    <% } %>
+                <% }) %>
+            </div>
+
+            <div class="actions">
+                <% if (!pobjednik) { %>
+                <p class="status" id="status">
+                    <% if (canClue) { %>Vi ste na potezu. Zadajte trag i broj riječi.
+                    <% } else if (canGuess) { %>Vi pogađate. Preostalo pokušaja: <%= game.guessesLeft %>.
+                    <% } else if (myTurn && isSpy) { %>Vaši operativci pogađaju. Preostalo pokušaja: <%= game.guessesLeft %>.
+                    <% } else if (myTurn) { %>Vaši špijuni smišljaju trag.
+                    <% } else { %>Na potezu su <%= game.turn.toLowerCase() %>.<% } %>
+                </p>
+                <% } %>
+
+                <% if (canClue) { %>
+                <form method="POST" action="/game/clue" class="clue-form">
+                    <label>Trag <input type="text" name="clue" autocomplete="off" required></label>
+                    <label>Broj <input type="number" name="numOfGuesses" min="1" max="9" required></label>
+                    <button type="submit" class="btn-main">Pošalji</button>
+                </form>
+                <% } %>
+
+                <% if (canGuess) { %>
+                <form action="/game/endTurn">
+                    <button type="submit" class="btn-main">Završi potez</button>
+                </form>
+                <% } %>
+
+                <% if (player.team !== game.turn && !pobjednik) { %>
+                <%# script.js shows this when the other team's time runs out %>
+                <form id="forceEndForm" action="/game/endTurn" hidden>
+                    <button type="submit" class="btn-main">Vrijeme je isteklo, završi potez</button>
+                </form>
+                <% } %>
+
+                <% if (host) { %>
+                <form method="POST" action="/game/restart">
+                    <button type="submit" class="<%= pobjednik ? "btn-main" : "btn-quiet" %>">Ispočetka</button>
+                </form>
+                <% } %>
+            </div>
+        </div>
+
+        <aside class="sheet paper">
+            <h2 class="disp">Bodovnik</h2>
+            <div class="tally">
+                <div class="bg-Plavi">Plavi<b class="disp"><%= game.blueScore %></b>preostalo<small><%= names([2, 0]) %></small></div>
+                <div class="bg-Crveni">Crveni<b class="disp"><%= game.redScore %></b>preostalo<small><%= names([3, 1]) %></small></div>
+            </div>
+            <% if (game.guesses.length) { %>
+            <%# Newest clue on top %>
+            <ol>
+                <% [...game.guesses].reverse().forEach(g => { %>
+                <li>
+                    <h3 class="disp text-<%= g.turn %>"><%= g.clue %> · <%= g.guessesNum %></h3>
+                    <p>
+                        <% g.wordsGuessed.forEach(w => { %><span class="hit"><i class="<%= w.class %>"></i><%= w.word %><span class="sr">, <%= colourName[w.class] %></span></span> <% }) %>
+                        <% if (!g.wordsGuessed.length) { %>Još nema pogađanja.<% } %>
+                    </p>
+                </li>
+                <% }) %>
+            </ol>
+            <% } else { %>
+            <p>Ovdje će se upisivati tragovi.</p>
+            <% } %>
+        </aside>
+    </main>
+
     <script src="/socket.io/socket.io.js"></script>
-    <script src = "/scripts/script.js"></script>
-    <script>
-        const rawValue = document.body.dataset.turnEndsAt;
-        const turnEndsAt = rawValue ? Number(rawValue) : null;
-        const timerEl = document.getElementById('timer');
-        const forceEndForm = document.getElementById('forceEndForm');
-        let intervalId;
-
-        function updateTimer(){
-            if(!turnEndsAt){
-                timerEl.textContent = '';
-                return;
-            }
-            const remaining = Math.max(0, Math.floor((turnEndsAt - Date.now()) / 1000));
-            const min = Math.floor(remaining / 60);
-            const sec = remaining % 60;
-            timerEl.textContent = `${min}:${sec.toString().padStart(2, '0')}`;
-
-            if(remaining <= 0){
-                clearInterval(intervalId);
-                if(forceEndForm) forceEndForm.classList.remove('hidden');
-            }
-        }
-
-        updateTimer();
-        intervalId = setInterval(updateTimer, 1000);
-    </script>
+    <script src="/scripts/script.js"></script>
 </body>
 </html>

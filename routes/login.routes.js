@@ -18,7 +18,7 @@ router.post("/", (req, res)=>{
     const {name} = req.body;
     let find = players.find(p=>p===name);
     if(find){
-        req.session.error = "Igrac s ovim imenom vec postoji, upisi ponovo";
+        req.session.error = "Igrač s ovim imenom već postoji, upišite drugo ime";
         res.redirect("/login");
         return;
     }

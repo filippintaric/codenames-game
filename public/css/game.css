@@ -1,445 +1,214 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap');
+/* Game page: 25 paper cards on the felt, with a paper score sheet beside them.
+   Colours, fonts and buttons come from table.css. */
 
-:root{
-    --bg-deep: #0e1526;
-    --cream: #ede3c7;
-    --cream-dark: #d8c9a0;
-    --gold: #d9a441;
-    --gold-light: #f0c675;
-    --blue: #1f93d1;
-    --blue-dark: #14618c;
-    --red: #d1483a;
-    --red-dark: #8f2e24;
-    --ink: #1e2233;
-    --panel: #17233d;
+/* Team colours. The class names come from the data: "Plavi"/"Crveni" for teams. */
+.text-Plavi{ color: var(--blue); }
+.text-Crveni{ color: var(--red); }
+.bg-Plavi{ background: var(--blue); color: var(--paper); }
+.bg-Crveni{ background: var(--red); color: var(--paper); }
+
+/* Text for screen readers only: says the card's colour in words */
+.sr{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
 }
 
-*{ box-sizing: border-box; }
+.bar{ max-width: 1280px; margin: 0 auto; }
+.bar h1{ margin: 0; }
 
-body{
+.play{
     display: grid;
-    grid-template-columns: 300px 1fr;
-    grid-template-rows: auto auto 1fr auto;
-    grid-template-areas:
-        "scoreblue board"
-        "scorered  board"
-        "clues     board"
-        "actions   actions";
-    gap: 14px;
-    height: 100vh;
-    margin: 0;
-    padding: 3vh 3vh;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background:
-        radial-gradient(circle at 50% -10%, #22304f 0%, var(--bg-deep) 55%),
-        var(--bg-deep);
-    color: var(--cream);
-    line-height: 1.6;
-    overflow-y: hidden;
+    grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr);
+    gap: 28px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 8px 28px 40px;
 }
 
-/* Rezultati timova - prva dva izravna djeteta body-a */
-.blueScore,
-.redScore{
-    border-radius: 10px;
-    padding: 10px 16px;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: #fff;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.3);
-}
-
-.blueScore{
-    grid-area: scoreblue;
-    background: linear-gradient(135deg, var(--blue), var(--blue-dark));
-}
-
-.blueScore::before{
-    font-family: 'Inter', sans-serif;
-    font-size: 0.72rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    opacity: 0.85;
-}
-
-.redScore{
-    grid-area: scorered;
-    background: linear-gradient(135deg, var(--red), var(--red-dark));
-}
-
-.redScore::before{
-    font-family: 'Inter', sans-serif;
-    font-size: 0.72rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    opacity: 0.85;
-}
-
-/* Povijest tragova */
-.pokusaji-wrapper{
-    grid-area: clues;
-    overflow-y: auto;
-    background: var(--panel);
-    border-radius: 10px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.pokusaji-wrapper ul{
-    list-style: none;
-    margin: 0;
-    padding: 6px 12px;
-    border-radius: 6px 6px 0 0;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 0.85rem;
-    color: #fff;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-}
-
-.pokusaji-wrapper ul.Plavi{ background: linear-gradient(135deg, var(--blue), var(--blue-dark)); }
-.pokusaji-wrapper ul.Crveni{ background: linear-gradient(135deg, var(--red), var(--red-dark)); }
-
-.pokusaji{
-    background-color: rgba(237, 227, 199, 0.06);
-    border-radius: 0 0 6px 6px;
-    padding: 8px 12px;
-    margin: -4px 0 4px;
+/* --- Above the board: whose turn, the clue, the clock --- */
+.stubs{
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-}
-
-.pokusaji li{
-    list-style: none;
-    background-color: var(--cream-dark);
-    color: var(--ink);
-    padding: 2px 9px;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 500;
-}
-
-/* Tabla rijeci */
-.rijeci-wrapper{
-    grid-area: board;
-    display: grid;
-    height: 100%;
-    width: 100%;
-    gap: 8px;
-    grid-template-columns: repeat(5, 1fr);
-    grid-template-rows: repeat(5, 1fr);
-    align-self: stretch;
-}
-
-.kartica{
-    position: relative;
-    display: flex;
-    padding: 8px;
-    justify-content: center;
-    align-items: end;
-    text-align: center;
-    border-radius: 6px;
-    border: none;
-    font-weight: 600;
-    font-size: 1.2rem;
-    color: var(--ink);
-    box-shadow: 0 3px 8px rgba(0,0,0,0.25);
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
-}
-
-.nothing{
-    background-color: var(--cream);
-}
-
-.guessed{
-    background-color: var(--cream-dark);
-}
-
-.nothing:hover{
-    transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(0,0,0,0.3);
-}
-
-.blue{
-    background: linear-gradient(135deg, var(--blue), var(--blue-dark)) !important;
-    color: #fff;
-}
-
-.red{
-    background: linear-gradient(135deg, var(--red), var(--red-dark)) !important;
-    color: #fff;
-}
-
-.black{
-    background-color: #14161d !important    ;
-    color: var(--gold-light);
-}
-
-.kartica form{
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    background-color: rgba(20, 22, 29, 0.55);
-    border-radius: 6px;
-    transition: opacity 0.15s ease;
-}
-
-.kartica:hover form{
-    opacity: 1;
-}
-
-.guess-btn{
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: none;
-    background: var(--gold-light);
-    color: #2a1e04;
-    font-weight: 700;
-    font-size: 1rem;
-    cursor: pointer;
-}
-
-/* Traka s akcijama (davanje traga / zavrsi potez / restart) */
-.actions-bar{
-    grid-area: actions;
-    background: var(--panel);
-    border-radius: 10px;
-    padding: 12px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     gap: 12px;
+    margin-bottom: 20px;
 }
 
-.actions-bar form{
+.stub{
     display: flex;
-    align-items: center;
+    align-items: baseline;
+    gap: 14px;
+    min-width: 0;
+    padding: 14px 20px;
+}
+.stub h2{
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+}
+.stub p{
+    margin: 0;
+    font-size: clamp(32px, 3.6vw, 48px);
+    overflow-wrap: anywhere;
+}
+#timer{ font-variant-numeric: tabular-nums; }
+
+.winner{
+    margin: 0 0 20px;
+    padding: 20px 24px;
+    border-radius: var(--radius);
+    font-size: clamp(32px, 5vw, 64px);
+}
+
+/* --- The board --- */
+.board{
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 10px;
 }
+.board form{ margin: 0; }
 
-/* Forma za zadavanje traga (sadrzi tekstualni input) rasteze se na preostali prostor,
-   dok gumbi poput endTurn/restart ostaju svoje prirodne velicine */
-.clue-form{
-    flex: 1;
-}
-
-.actions-bar input[type="text"],
-.actions-bar input[type="number"]{
-    padding: 8px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--cream-dark);
-    font-size: 0.9rem;
-    outline: none;
-    background-color: var(--cream);
+.card{
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1.55;
+    padding: 4px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 5px;
+    background: var(--paper);
     color: var(--ink);
-}
-
-.actions-bar input[type="text"]{ flex: 1; min-width: 140px; }
-.actions-bar input[type="number"]{ width: 70px; }
-
-.actions-bar button{
-    padding: 9px 22px;
-    border-radius: 6px;
-    border: none;
-    cursor: pointer;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
+    font-family: Anton, Impact, sans-serif;
+    font-size: clamp(16px, 1.9vw, 27px);
+    line-height: 1.1;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
-    font-size: 0.78rem;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.actions-bar button:hover{
-    transform: translateY(-1px);
+/* Only cards you can guess are buttons, so only they react */
+button.card{ transition: background-color .15s, transform .12s; }
+button.card:active{ transform: scale(.97); }
+@media (hover: hover){
+    button.card:hover{ background: #fff; transform: translateY(-3px); }
+}
+/* Touch screens: the first tap picks the card, the second one guesses it (script.js) */
+button.card.picked{ background: var(--jade); }
+
+/* A guessed card is turned over: the whole card takes its colour */
+.guessed.blue{ background: var(--blue); color: var(--paper); }
+.guessed.red{ background: var(--red); color: var(--paper); }
+.guessed.nothing{ background: var(--neutral); color: #4b4638; }
+.guessed.black{ background: #050505; color: var(--paper); }
+
+/* Spymasters see the colour of the remaining cards as a band along the bottom */
+.key::after{
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 18%;
+}
+.key.blue::after{ background: var(--blue); }
+.key.red::after{ background: var(--red); }
+.key.nothing::after{ background: var(--neutral); }
+.key.black::after{ background: #050505; }
+
+/* --- Below the board: what to do now --- */
+.actions{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 20px;
+    margin-top: 20px;
+}
+.actions form{ margin: 0; }
+.actions .btn-main{ font-size: 24px; padding: 10px 24px; }
+.status{ flex: 1 1 100%; margin: 0; }
+
+.clue-form{
+    display: flex;
+    flex: 1 1 420px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+.clue-form label{ font-size: 15px; font-weight: 600; }
+.clue-form label:first-child{ flex: 1 1 180px; }
+.clue-form input{
+    display: block;
+    width: 100%;
+    height: 50px;
+    margin-top: 4px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 18px;
+}
+.clue-form input[type="number"]{ width: 80px; }
+
+.btn-quiet{
+    border: 0;
+    border-radius: var(--radius);
+    background: #2c3633;
+    color: var(--paper);
+    font-weight: 600;
+    padding: 12px 18px;
+}
+.btn-quiet:hover{ background: var(--paper); color: var(--ink); }
+
+/* --- The score sheet --- */
+.sheet{
+    align-self: start;
+    padding: 22px 22px 26px;
+}
+.sheet h2{ margin: 0 0 14px; font-size: 32px; }
+.sheet > p{ margin: 0; }
+
+.tally{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 22px;
+}
+.tally div{ min-width: 0; padding: 10px 12px; border-radius: var(--radius); }
+.tally b{ display: block; margin: 6px 0 4px; font-size: 48px; }
+.tally small{ display: block; margin-top: 6px; font-size: 14px; overflow-wrap: anywhere; }
+
+.sheet ol{ display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.sheet h3{ margin: 0; font-size: 22px; line-height: 1.1; overflow-wrap: anywhere; }
+.sheet li p{ margin: 2px 0 0; font-size: 16px; }
+
+.hit{ position: relative; display: inline-block; margin-right: 8px; }
+.hit i{
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 5px;
+    border-radius: 50%;
+}
+.hit .blue{ background: var(--blue); }
+.hit .red{ background: var(--red); }
+.hit .nothing{ background: #9a917b; }
+.hit .black{ background: #050505; }
+
+/* Tablet and phone: the score sheet goes under the board */
+@media (max-width: 900px){
+    .play{ grid-template-columns: minmax(0, 1fr); }
 }
 
-.actions-bar button[type="submit"]{
-    background: linear-gradient(135deg, var(--gold-light), var(--gold));
-    color: #2a1e04;
-}
-
-.endTurn-btn{
-    background: linear-gradient(135deg, var(--red), var(--red-dark)) !important;
-    color: #fff !important;
-}
-
-.restart-btn{
-    background: transparent !important;
-    color: var(--gold-light) !important;
-    border: 2px solid var(--gold) !important;
-}
-
-.restart-btn:hover{
-    background: var(--gold) !important;
-    color: #2a1e04 !important;
-}
-
-/* Brojac (tajmer) poteza */
-.timer{
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 1.3rem;
-    letter-spacing: 0.04em;
-    color: var(--gold-light);
-    background-color: rgba(217, 164, 65, 0.12);
-    border: 1px solid var(--gold);
-    border-radius: 8px;
-    padding: 6px 16px;
-    min-width: 64px;
-    text-align: center;
-    order: -1; /* prikazi ga prvo u actions-bar, prije formi/gumba */
-}
-
-.hidden{
-    display: none !important;
-}
-
-/* Gumb koji se pojavljuje protivnickom timu kad isteknu sekunde */
-.force-end-btn{
-    animation: force-end-pulse 1s ease-in-out infinite;
-}
-
-@keyframes force-end-pulse{
-    0%, 100% { box-shadow: 0 0 0 0 rgba(209, 72, 58, 0.5); }
-    50% { box-shadow: 0 0 0 8px rgba(209, 72, 58, 0); }
-}
-
-@media (prefers-reduced-motion: reduce){
-    .force-end-btn{ animation: none; }
-}
-
-@media screen and (max-width: 748px){
-
-    html, body{
-        height: 100vh;
-        height: 100dvh; /* precizna visina bez racunanja adresne trake preglednika */
-        margin: 0;
-        overflow: hidden;
-    }
-
-    body{
-        max-height: 100dvh;
-        grid-template-columns: 1fr;
-        grid-template-rows: 5dvh 5dvh auto 40dvh 5dvh;
-        grid-template-areas:
-            "scoreblue"
-            "scorered"
-            "clues"
-            "board"
-            "actions";
-        padding: 1.5vh 3vw;
-        gap: 10px;
-        box-sizing: border-box;
-    }
-
-    /* sprjecava da bilo koja grid stavka "gurne" layout preko dodijeljenog prostora */
-    .blueScore,
-    .redScore,
-    .pokusaji-wrapper,
-    .rijeci-wrapper,
-    .actions-bar{
-        min-height: 0;
-        min-width: 0;
-    }
-
-    /* centriranje rezultata */
-    .blueScore,
-    .redScore{
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-        gap: 6px;
-    }
-
-    /* centriranje liste pogodaka */
-    .pokusaji-wrapper{
-        max-height: 20vh;
-        overflow-y: auto;
-    }
-
-    .pokusaji-wrapper ul{
-        text-align: center;
-    }
-
-    .pokusaji{
-        justify-content: center;
-    }
-
-    /* jednake kartice na tabli rijeci - kljucni dio */
-    .rijeci-wrapper{
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        grid-template-rows: repeat(5, minmax(0, 1fr));
-        gap: 4px;
-    }
-
-    .kartica{
-        min-height: 0;
-        overflow: hidden;
-        padding: 2px;
-        font-size: 0.68rem;
-        line-height: 1.05;
-        word-break: break-word;
-        hyphens: auto;
-        text-align: center;
-        align-items: center;
-    }
-
-    .kartica form{
-        opacity: 1;
-        background-color: rgba(20,22,29,0.35);
-    }
-
-    .guess-btn{
-        width: 20px;
-        height: 20px;
-        font-size: 0.7rem;
-    }
-
-    .actions-bar{
-        flex-wrap: wrap;
-        padding: 8px 10px;
-        justify-content: center;
-    }
-
-    .actions-bar form{
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    .timer{
-        font-size: 1.1rem;
-        padding: 5px 12px;
-        order: 0;
-        width: 100%;
-    }
-}
-
-@media (hover: none){
-    .kartica form{
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.15s ease;
-    }
-
-    .kartica.revealed form{
-        opacity: 1;
-        pointer-events: auto;
-    }
+@media (max-width: 700px){
+    .play{ padding: 4px 16px 32px; gap: 24px; }
+    .stubs{ display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; margin-bottom: 14px; }
+    .stub{ flex-direction: column; gap: 4px; padding: 8px 10px; }
+    .stub h2{ font-size: 13px; }
+    .stub p{ font-size: 24px; }
+    .board{ gap: 5px; }
+    .card{ aspect-ratio: 1.3; padding: 2px; border-radius: 3px; font-size: clamp(11px, 3.4vw, 20px); }
 }
